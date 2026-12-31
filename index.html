@@ -351,6 +351,12 @@
                                 <select id="filter-location" onchange="renderAssetsTable()" class="px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
                                     <option value="">Semua Lokasi</option>
                                 </select>
+                                <select id="filter-condition" onchange="renderAssetsTable()" class="px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                                    <option value="">Semua Kondisi</option>
+                                    <option value="Baik">Baik</option>
+                                    <option value="Rusak">Rusak</option>
+                                    <option value="Hilang">Hilang</option>
+                                </select>
                                 <select id="filter-status" onchange="renderAssetsTable()" class="px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
                                     <option value="">Semua Status</option>
                                     <option value="Tersedia">Tersedia</option>
@@ -380,6 +386,7 @@
                                         <th class="px-5 py-3.5">Lokasi</th>
                                         <th class="px-5 py-3.5">PIC</th>
                                         <th class="px-5 py-3.5">Nilai (Rp)</th>
+                                        <th class="px-5 py-3.5">Kondisi</th>
                                         <th class="px-5 py-3.5">Status</th>
                                         <th class="px-5 py-3.5 text-right">Aksi</th>
                                     </tr>
@@ -479,7 +486,7 @@
                                     <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
                                 </div>
                                 <h3 class="text-lg font-bold text-navy-900">Ekspor Data Inventaris (CSV)</h3>
-                                <p class="text-sm text-slate-500 mt-1">Unduh seluruh database aset perusahaan lengkap dengan nilai perolehan, lokasi, status, dan PIC ke dalam format CSV.</p>
+                                <p class="text-sm text-slate-500 mt-1">Unduh seluruh database aset perusahaan lengkap dengan nilai perolehan, lokasi, kondisi, status, dan PIC ke dalam format CSV.</p>
                             </div>
                             <button onclick="exportToCSV()" class="mt-5 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-forest-900 hover:bg-forest-800 text-white transition-all shadow-sm w-full sm:w-auto">
                                 <i data-lucide="download" class="w-4 h-4"></i>
@@ -581,7 +588,7 @@
                         <input type="number" id="asset-value" required min="0" placeholder="Contoh: 35000000" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Status / Kondisi *</label>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Status *</label>
                         <select id="asset-status" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
                             <option value="Tersedia">Tersedia</option>
                             <option value="Digunakan">Digunakan</option>
@@ -590,9 +597,19 @@
                         </select>
                     </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">PIC / Penanggung Jawab *</label>
-                    <input type="text" id="asset-pic" required placeholder="Contoh: Budi Santoso" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kondisi Barang *</label>
+                        <select id="asset-condition" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none bg-white">
+                            <option value="Baik">Baik</option>
+                            <option value="Rusak">Rusak</option>
+                            <option value="Hilang">Hilang</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">PIC / Penanggung Jawab *</label>
+                        <input type="text" id="asset-pic" required placeholder="Contoh: Budi Santoso" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                    </div>
                 </div>
                 <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
                     <button type="button" onclick="closeModal('asset-modal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">Batal</button>
@@ -742,14 +759,14 @@
         ];
 
         const DEFAULT_ASSETS = [
-            { id: '1', code: 'AST-001', name: 'Kamera Sony Alpha A7 IV', category: 'Kamera & Audio', location: 'Studio Lt. 3 Kampus', purchaseDate: '2024-03-15', value: 36500000, status: 'Digunakan', pic: 'Raka Pratama' },
-            { id: '2', code: 'AST-002', name: 'Tripod Manfrotto Befree GT', category: 'Kamera & Audio', location: 'Studio Lt. 3 Kampus', purchaseDate: '2024-03-20', value: 4200000, status: 'Tersedia', pic: 'Raka Pratama' },
-            { id: '3', code: 'AST-003', name: 'Mixer Audio Yamaha MG12XU', category: 'Kamera & Audio', location: 'Digibox', purchaseDate: '2023-11-10', value: 6800000, status: 'Tersedia', pic: 'Dina Lestari' },
-            { id: '4', code: 'AST-004', name: 'Laptop Dell Latitude 5440 i7', category: 'Komputer & IT', location: 'Ruang Admin & TI Lt. 2', purchaseDate: '2025-01-12', value: 18500000, status: 'Digunakan', pic: 'Budi Santoso' },
-            { id: '5', code: 'AST-005', name: 'MacBook Pro 14" M3', category: 'Komputer & IT', location: 'Ruang Admin & TI Lt. 2', purchaseDate: '2025-02-05', value: 29000000, status: 'Tersedia', pic: 'Siti Rahma' },
-            { id: '6', code: 'AST-006', name: 'Proyektor Epson EB-X500', category: 'Proyektor & Display', location: 'Digibox', purchaseDate: '2023-06-18', value: 7500000, status: 'Maintenance', pic: 'Hendra Wijaya' },
-            { id: '7', code: 'AST-007', name: 'Toyota Innova Zenix Hybrid', category: 'Kendaraan', location: 'Ruang Admin & TI Lt. 2', purchaseDate: '2024-08-01', value: 475000000, status: 'Tersedia', pic: 'Agus Setiawan' },
-            { id: '8', code: 'AST-008', name: 'Meja Rapat Kayu Jati 10 Kursi', category: 'Furnitur', location: 'Digibox', purchaseDate: '2022-09-14', value: 15000000, status: 'Tersedia', pic: 'General Affairs' }
+            { id: '1', code: 'AST-001', name: 'Kamera Sony Alpha A7 IV', category: 'Kamera & Audio', location: 'Studio Lt. 3 Kampus', purchaseDate: '2024-03-15', value: 36500000, condition: 'Baik', status: 'Digunakan', pic: 'Raka Pratama' },
+            { id: '2', code: 'AST-002', name: 'Tripod Manfrotto Befree GT', category: 'Kamera & Audio', location: 'Studio Lt. 3 Kampus', purchaseDate: '2024-03-20', value: 4200000, condition: 'Baik', status: 'Tersedia', pic: 'Raka Pratama' },
+            { id: '3', code: 'AST-003', name: 'Mixer Audio Yamaha MG12XU', category: 'Kamera & Audio', location: 'Digibox', purchaseDate: '2023-11-10', value: 6800000, condition: 'Baik', status: 'Tersedia', pic: 'Dina Lestari' },
+            { id: '4', code: 'AST-004', name: 'Laptop Dell Latitude 5440 i7', category: 'Komputer & IT', location: 'Ruang Admin & TI Lt. 2', purchaseDate: '2025-01-12', value: 18500000, condition: 'Baik', status: 'Digunakan', pic: 'Budi Santoso' },
+            { id: '5', code: 'AST-005', name: 'MacBook Pro 14" M3', category: 'Komputer & IT', location: 'Ruang Admin & TI Lt. 2', purchaseDate: '2025-02-05', value: 29000000, condition: 'Baik', status: 'Tersedia', pic: 'Siti Rahma' },
+            { id: '6', code: 'AST-006', name: 'Proyektor Epson EB-X500', category: 'Proyektor & Display', location: 'Digibox', purchaseDate: '2023-06-18', value: 7500000, condition: 'Rusak', status: 'Maintenance', pic: 'Hendra Wijaya' },
+            { id: '7', code: 'AST-007', name: 'Toyota Innova Zenix Hybrid', category: 'Kendaraan', location: 'Ruang Admin & TI Lt. 2', purchaseDate: '2024-08-01', value: 475000000, condition: 'Baik', status: 'Tersedia', pic: 'Agus Setiawan' },
+            { id: '8', code: 'AST-008', name: 'Meja Rapat Kayu Jati 10 Kursi', category: 'Furnitur', location: 'Digibox', purchaseDate: '2022-09-14', value: 15000000, condition: 'Baik', status: 'Tersedia', pic: 'General Affairs' }
         ];
 
         const DEFAULT_LOANS = [
@@ -815,7 +832,6 @@
                     setSyncBadge('online', 'Cloud Terhubung');
                     if (showNotif) showToast('Data berhasil disinkronkan dari Firebase!');
                 } else {
-                    // Database masih kosong -> upload data default pertama kali
                     await pushToFirebase();
                     if (showNotif) showToast('Database kosong, data awal telah diunggah ke Firebase!');
                 }
@@ -1021,6 +1037,17 @@
             return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${cls}">${status}</span>`;
         }
 
+        function getConditionBadge(condition) {
+            const c = condition || 'Baik';
+            const map = {
+                'Baik': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'Rusak': 'bg-amber-50 text-amber-700 border-amber-200',
+                'Hilang': 'bg-rose-50 text-rose-700 border-rose-200'
+            };
+            const cls = map[c] || 'bg-slate-100 text-slate-700 border-slate-200';
+            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${cls}">${escapeHtml(c)}</span>`;
+        }
+
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const bg = type === 'success' ? 'bg-forest-900 text-white border-emerald-500' : type === 'warning' ? 'bg-amber-600 text-white border-amber-400' : 'bg-rose-600 text-white border-rose-400';
@@ -1109,12 +1136,14 @@
                 document.getElementById('asset-location').value = a.location;
                 document.getElementById('asset-date').value = a.purchaseDate;
                 document.getElementById('asset-value').value = a.value;
+                document.getElementById('asset-condition').value = a.condition || 'Baik';
                 document.getElementById('asset-status').value = a.status;
                 document.getElementById('asset-pic').value = a.pic;
             } else {
                 document.getElementById('asset-modal-title').textContent = 'Tambah Aset Baru';
                 document.getElementById('asset-id').value = '';
                 document.getElementById('asset-date').value = getTodayStr();
+                document.getElementById('asset-condition').value = 'Baik';
                 const nextNum = String(assets.length + 1).padStart(3, '0');
                 document.getElementById('asset-code').value = `AST-${nextNum}`;
             }
@@ -1132,6 +1161,7 @@
                 location: document.getElementById('asset-location').value,
                 purchaseDate: document.getElementById('asset-date').value,
                 value: Number(document.getElementById('asset-value').value),
+                condition: document.getElementById('asset-condition').value,
                 status: document.getElementById('asset-status').value,
                 pic: document.getElementById('asset-pic').value.trim()
             };
@@ -1212,6 +1242,21 @@
             showToast(`Aset "${loan.assetName}" telah dikembalikan & Tersedia.`);
         }
 
+        function deleteLoan(loanId) {
+            const loan = loans.find(l => l.id === loanId);
+            if (!loan) return;
+            if (!confirm(`Hapus riwayat peminjaman "${loan.assetName}" oleh ${loan.borrower}?`)) return;
+
+            if (loan.status === 'Dipinjam') {
+                const asset = assets.find(a => a.id === loan.assetId);
+                if (asset) asset.status = 'Tersedia';
+            }
+
+            loans = loans.filter(l => l.id !== loanId);
+            saveData();
+            showToast(`Riwayat peminjaman "${loan.assetName}" telah dihapus.`, 'warning');
+        }
+
         // ========================
         // MAINTENANCE CRUD
         // ========================
@@ -1259,6 +1304,21 @@
             showToast(`Servis "${m.assetName}" selesai! Status kembali Tersedia.`);
         }
 
+        function deleteMaintenance(maintId) {
+            const m = maintenances.find(x => x.id === maintId);
+            if (!m) return;
+            if (!confirm(`Hapus catatan servis "${m.assetName}" (${m.issue})?`)) return;
+
+            if (m.status === 'Proses') {
+                const asset = assets.find(a => a.id === m.assetId);
+                if (asset) asset.status = 'Tersedia';
+            }
+
+            maintenances = maintenances.filter(x => x.id !== maintId);
+            saveData();
+            showToast(`Catatan servis "${m.assetName}" telah dihapus.`, 'warning');
+        }
+
         // ========================
         // RENDERING FUNCTIONS
         // ========================
@@ -1296,14 +1356,17 @@
             const q = document.getElementById('search-asset').value.toLowerCase();
             const cat = document.getElementById('filter-category').value;
             const loc = document.getElementById('filter-location').value;
+            const cond = document.getElementById('filter-condition').value;
             const st = document.getElementById('filter-status').value;
 
             const filtered = assets.filter(a => {
+                const assetCond = a.condition || 'Baik';
                 const matchQ = a.name.toLowerCase().includes(q) || a.code.toLowerCase().includes(q) || a.pic.toLowerCase().includes(q);
                 const matchCat = !cat || a.category === cat;
                 const matchLoc = !loc || a.location === loc;
+                const matchCond = !cond || assetCond === cond;
                 const matchSt = !st || a.status === st;
-                return matchQ && matchCat && matchLoc && matchSt;
+                return matchQ && matchCat && matchLoc && matchCond && matchSt;
             });
 
             const tbody = document.getElementById('assets-table-body');
@@ -1326,6 +1389,7 @@
                     <td class="px-5 py-3.5 text-slate-600">${escapeHtml(a.location)}</td>
                     <td class="px-5 py-3.5 font-medium text-slate-700">${escapeHtml(a.pic)}</td>
                     <td class="px-5 py-3.5 font-semibold text-navy-900 whitespace-nowrap">${formatRupiah(a.value)}</td>
+                    <td class="px-5 py-3.5">${getConditionBadge(a.condition || 'Baik')}</td>
                     <td class="px-5 py-3.5">${getStatusBadge(a.status)}</td>
                     <td class="px-5 py-3.5 text-right whitespace-nowrap">
                         <button onclick="openAssetModal('${a.id}')" class="p-1.5 text-slate-500 hover:text-forest-900 hover:bg-emerald-50 rounded-lg transition-colors" title="Edit">
@@ -1367,15 +1431,21 @@
                         <td class="px-5 py-3.5 ${overdue ? 'text-rose-600 font-bold' : 'text-slate-600'} whitespace-nowrap">${formatDate(l.dueDate)}</td>
                         <td class="px-5 py-3.5">${getStatusBadge(badgeStatus)}</td>
                         <td class="px-5 py-3.5 text-right whitespace-nowrap">
-                            ${l.status === 'Dipinjam' ? `
-                                <button onclick="returnLoan('${l.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors shadow-sm">
-                                    Kembalikan
+                            <div class="inline-flex items-center gap-1.5">
+                                ${l.status === 'Dipinjam' ? `
+                                    <button onclick="returnLoan('${l.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors shadow-sm">
+                                        Kembalikan
+                                    </button>
+                                ` : `<span class="text-xs text-slate-400 italic mr-1">Selesai</span>`}
+                                <button onclick="deleteLoan('${l.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Hapus Data Peminjaman">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
                                 </button>
-                            ` : `<span class="text-xs text-slate-400 italic">Selesai</span>`}
+                            </div>
                         </td>
                     </tr>
                 `;
             }).join('');
+            lucide.createIcons();
         }
 
         function renderMaintTable() {
@@ -1400,14 +1470,20 @@
                     <td class="px-5 py-3.5 font-semibold text-navy-900 whitespace-nowrap">${formatRupiah(m.cost)}</td>
                     <td class="px-5 py-3.5">${getStatusBadge(m.status)}</td>
                     <td class="px-5 py-3.5 text-right whitespace-nowrap">
-                        ${m.status === 'Proses' ? `
-                            <button onclick="completeMaintenance('${m.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-forest-900 hover:bg-forest-800 text-white transition-colors shadow-sm">
-                                Selesai Servis
+                        <div class="inline-flex items-center gap-1.5">
+                            ${m.status === 'Proses' ? `
+                                <button onclick="completeMaintenance('${m.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-forest-900 hover:bg-forest-800 text-white transition-colors shadow-sm">
+                                    Selesai Servis
+                                </button>
+                            ` : `<span class="text-xs text-slate-400 italic mr-1">Terarsip</span>`}
+                            <button onclick="deleteMaintenance('${m.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Hapus Data Maintenance">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
-                        ` : `<span class="text-xs text-slate-400 italic">Terarsip</span>`}
+                        </div>
                     </td>
                 </tr>
             `).join('');
+            lucide.createIcons();
         }
 
         function renderDashboardRecent() {
@@ -1561,7 +1637,7 @@
         // EXPORT & WHATSAPP
         // ========================
         function exportToCSV() {
-            const headers = ['Kode Aset', 'Nama Aset', 'Kategori', 'Lokasi', 'Tanggal Beli', 'Nilai (Rp)', 'Status', 'PIC'];
+            const headers = ['Kode Aset', 'Nama Aset', 'Kategori', 'Lokasi', 'Tanggal Beli', 'Nilai (Rp)', 'Kondisi', 'Status', 'PIC'];
             const rows = assets.map(a => [
                 a.code,
                 `"${a.name.replace(/"/g, '""')}"`,
@@ -1569,6 +1645,7 @@
                 `"${a.location}"`,
                 a.purchaseDate,
                 a.value,
+                `"${a.condition || 'Baik'}"`,
                 a.status,
                 `"${a.pic}"`
             ]);
@@ -1613,7 +1690,7 @@
             updateAllUI();
             loadFromFirebase(false);
 
-            // Auto-sync dari Firebase setiap 30 detik agar data antar perangkat tetap up-to-date
+            // Auto-sync dari Firebase setiap 30 detik
             setInterval(() => loadFromFirebase(false), 30000);
         });
     </script>
