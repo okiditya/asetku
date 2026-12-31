@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AsetKu Pro - Sistem Manajemen Aset Perusahaan</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        forest: {
+                            800: '#065f46',
+                            900: '#064e3b',
+                            950: '#022c22',
+                        },
+                        emerald: {
+                            500: '#10b981',
+                            600: '#059669',
+                        },
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        },
+                        gold: {
+                            500: '#d97706',
+                            600: '#b45309',
+                            100: '#fef3c7',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased overflow-x-hidden">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-navy-900/60 backdrop-blur-sm z-30 hidden lg:hidden" onclick="toggleSidebar()"></div>
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-navy-900 text-white flex flex-col transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 shadow-xl">
+            <!-- Brand Header -->
+            <div class="h-16 flex items-center justify-between px-6 border-b border-slate-800 bg-forest-900/40">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                        <i data-lucide="boxes" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-base tracking-tight leading-none text-white">AsetKu <span class="text-gold-500">Pro</span></h1>
+                        <p class="text-[11px] text-emerald-300/80 mt-0.5 font-medium">Enterprise Asset Suite</p>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="flex-1 overflow-y-auto py-5 px-3 space-y-1.5">
+                <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Menu Utama</p>
+                
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 bg-forest-900 text-white border-l-4 border-emerald-500 shadow-sm">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    <span>Dashboard</span>
+                </button>
+
+                <button onclick="switchTab('assets')" data-tab="assets" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-slate-300 hover:bg-slate-800/80 hover:text-white border-l-4 border-transparent">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="package" class="w-4 h-4"></i>
+                        <span>Daftar Aset</span>
+                    </div>
+                    <span id="nav-badge-assets" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold">0</span>
+                </button>
+
+                <button onclick="switchTab('loans')" data-tab="loans" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-slate-300 hover:bg-slate-800/80 hover:text-white border-l-4 border-transparent">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                        <span>Peminjaman & Riwayat</span>
+                    </div>
+                    <span id="nav-badge-loans" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 font-semibold">0</span>
+                </button>
+
+                <button onclick="switchTab('maintenance')" data-tab="maintenance" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-slate-300 hover:bg-slate-800/80 hover:text-white border-l-4 border-transparent">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="wrench" class="w-4 h-4"></i>
+                        <span>Maintenance / Servis</span>
+                    </div>
+                    <span id="nav-badge-maint" class="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 font-semibold">0</span>
+                </button>
+
+                <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mt-6 mb-2">Pengaturan & Analitik</p>
+
+                <button onclick="openLocationModal()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-slate-300 hover:bg-slate-800/80 hover:text-white border-l-4 border-transparent">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-emerald-400"></i>
+                        <span>Kelola Lokasi</span>
+                    </div>
+                    <span id="nav-badge-locations" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">3</span>
+                </button>
+
+                <button onclick="switchTab('reports')" data-tab="reports" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-slate-300 hover:bg-slate-800/80 hover:text-white border-l-4 border-transparent">
+                    <i data-lucide="file-bar-chart-2" class="w-4 h-4"></i>
+                    <span>Laporan & Ekspor</span>
+                </button>
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="p-4 border-t border-slate-800 bg-navy-950/50">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-9 h-9 rounded-full bg-forest-900 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-sm">
+                        AD
+                    </div>
+                    <div class="overflow-hidden">
+                        <p class="text-sm font-semibold text-white truncate">Admin Inventaris</p>
+                        <p class="text-xs text-slate-400 truncate">General Affairs & IT</p>
+                    </div>
+                </div>
+                <button onclick="resetDemoData()" class="w-full flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg text-xs font-medium text-slate-400 hover:text-amber-400 hover:bg-slate-800/80 transition-colors border border-slate-800">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    Reset Data Demo
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Top Header Bar -->
+            <header class="sticky top-0 z-20 h-16 bg-white/90 backdrop-blur-md border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <div>
+                        <h2 id="page-title" class="text-lg sm:text-xl font-bold text-navy-900 leading-tight">Dashboard Ringkasan</h2>
+                        <p id="current-date" class="text-xs text-slate-500 hidden sm:block">Memuat tanggal...</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="shareWhatsApp()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-all shadow-sm" title="Bagikan Ringkasan via WhatsApp">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">WhatsApp</span>
+                    </button>
+                    <button onclick="openAssetModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-forest-900 hover:bg-forest-800 text-white transition-all shadow-md shadow-forest-900/20">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Tambah Aset</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dynamic Views Container -->
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+                <!-- 1. DASHBOARD VIEW -->
+                <section id="view-dashboard" class="space-y-6 fade-in">
+                    <!-- 4 KPI Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+                        <!-- Total Aset -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Aset</p>
+                                    <h3 id="kpi-total-assets" class="text-3xl font-extrabold text-navy-900 mt-2">0</h3>
+                                    <p id="kpi-available-sub" class="text-xs text-emerald-600 font-medium mt-1.5 flex items-center gap-1">
+                                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> 0 tersedia siap pakai
+                                    </p>
+                                </div>
+                                <div class="w-12 h-12 rounded-2xl bg-forest-900/10 text-forest-900 flex items-center justify-center">
+                                    <i data-lucide="layers" class="w-6 h-6"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Aset Aktif / Digunakan -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Aset Digunakan</p>
+                                    <h3 id="kpi-inuse-assets" class="text-3xl font-extrabold text-navy-900 mt-2">0</h3>
+                                    <p id="kpi-inuse-sub" class="text-xs text-blue-600 font-medium mt-1.5 flex items-center gap-1">
+                                        <i data-lucide="activity" class="w-3.5 h-3.5"></i> Aktif operasional / dipinjam
+                                    </p>
+                                </div>
+                                <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center">
+                                    <i data-lucide="user-check" class="w-6 h-6"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dalam Maintenance -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Maintenance / Servis</p>
+                                    <h3 id="kpi-maint-assets" class="text-3xl font-extrabold text-navy-900 mt-2">0</h3>
+                                    <p id="kpi-overdue-sub" class="text-xs text-amber-600 font-medium mt-1.5 flex items-center gap-1">
+                                        <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> Perlu perhatian segera
+                                    </p>
+                                </div>
+                                <div class="w-12 h-12 rounded-2xl bg-gold-100 text-gold-600 flex items-center justify-center">
+                                    <i data-lucide="wrench" class="w-6 h-6"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Total Nilai Aset -->
+                        <div class="bg-gradient-to-br from-forest-900 to-navy-900 rounded-2xl p-5 text-white shadow-lg shadow-forest-900/20 relative overflow-hidden">
+                            <div class="absolute -right-4 -bottom-4 w-24 h-24 rounded-full bg-emerald-500/10 blur-xl"></div>
+                            <div class="flex items-start justify-between relative z-10">
+                                <div>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Total Nilai Aset</p>
+                                    <h3 id="kpi-total-value" class="text-2xl font-extrabold text-white mt-2 tracking-tight">Rp 0</h3>
+                                    <p class="text-xs text-slate-300 mt-1.5 flex items-center gap-1">
+                                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-gold-500"></i> Valuasi perolehan tercatat
+                                    </p>
+                                </div>
+                                <div class="w-11 h-11 rounded-2xl bg-white/10 text-gold-500 flex items-center justify-center backdrop-blur-sm">
+                                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                        <!-- Donut Chart: Status Aset -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="font-bold text-navy-900">Distribusi Status Aset</h3>
+                                    <p class="text-xs text-slate-500">Proporsi kondisi inventaris saat ini</p>
+                                </div>
+                                <span class="p-1.5 rounded-lg bg-slate-100 text-slate-500">
+                                    <i data-lucide="pie-chart" class="w-4 h-4"></i>
+                                </span>
+                            </div>
+                            <div class="relative flex-1 min-h-[240px] flex items-center justify-center">
+                                <canvas id="chartStatus"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Bar Chart: Aset per Kategori -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm lg:col-span-2 flex flex-col">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="font-bold text-navy-900">Jumlah Aset per Kategori</h3>
+                                    <p class="text-xs text-slate-500">Sebaran unit berdasarkan kelompok aset</p>
+                                </div>
+                                <span class="p-1.5 rounded-lg bg-slate-100 text-slate-500">
+                                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                                </span>
+                            </div>
+                            <div class="relative flex-1 min-h-[240px]">
+                                <canvas id="chartCategory"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activities Table -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-bold text-navy-900">Aktivitas & Peminjaman Terbaru</h3>
+                                <p class="text-xs text-slate-500">Log transaksi peminjaman, pengembalian, dan servis terkini</p>
+                            </div>
+                            <button onclick="switchTab('loans')" class="text-xs font-semibold text-forest-900 hover:text-emerald-600 flex items-center gap-1 self-start sm:self-auto">
+                                Lihat Semua <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50/80 text-slate-500 text-xs uppercase font-semibold border-b border-slate-200/70">
+                                    <tr>
+                                        <th class="px-5 py-3.5">Aset</th>
+                                        <th class="px-5 py-3.5">Peminjam / Teknisi</th>
+                                        <th class="px-5 py-3.5">Tanggal</th>
+                                        <th class="px-5 py-3.5">Jenis</th>
+                                        <th class="px-5 py-3.5 text-right">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-recent-table" class="divide-y divide-slate-100">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. DAFTAR ASET VIEW -->
+                <section id="view-assets" class="hidden space-y-5 fade-in">
+                    <!-- Filter & Search Bar -->
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+                        <div class="flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between">
+                            <div class="relative flex-1">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="search-asset" oninput="renderAssetsTable()" placeholder="Cari nama aset, kode, atau PIC..." class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all">
+                            </div>
+                            <div class="flex flex-col sm:flex-row flex-wrap gap-3">
+                                <select id="filter-category" onchange="renderAssetsTable()" class="px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                                    <option value="">Semua Kategori</option>
+                                    <option value="Kamera & Audio">Kamera & Audio</option>
+                                    <option value="Komputer & IT">Komputer & IT</option>
+                                    <option value="Proyektor & Display">Proyektor & Display</option>
+                                    <option value="Kendaraan">Kendaraan</option>
+                                    <option value="Furnitur">Furnitur</option>
+                                </select>
+                                <!-- Filter Lokasi Dinamis -->
+                                <select id="filter-location" onchange="renderAssetsTable()" class="px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                                    <option value="">Semua Lokasi</option>
+                                </select>
+                                <select id="filter-status" onchange="renderAssetsTable()" class="px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
+                                    <option value="">Semua Status</option>
+                                    <option value="Tersedia">Tersedia</option>
+                                    <option value="Digunakan">Digunakan</option>
+                                    <option value="Maintenance">Maintenance</option>
+                                    <option value="Rusak">Rusak</option>
+                                </select>
+                                <button onclick="openLocationModal()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-all whitespace-nowrap" title="Tambah atau hapus lokasi">
+                                    <i data-lucide="map-pin" class="w-4 h-4"></i>
+                                    Kelola Lokasi
+                                </button>
+                                <button onclick="openAssetModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-forest-900 hover:bg-forest-800 text-white transition-all shadow-sm whitespace-nowrap">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                    Tambah Aset
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Assets Table Card -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50 text-slate-600 text-xs uppercase font-semibold border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-5 py-3.5">Kode & Nama Aset</th>
+                                        <th class="px-5 py-3.5">Kategori</th>
+                                        <th class="px-5 py-3.5">Lokasi</th>
+                                        <th class="px-5 py-3.5">PIC</th>
+                                        <th class="px-5 py-3.5">Nilai (Rp)</th>
+                                        <th class="px-5 py-3.5">Status</th>
+                                        <th class="px-5 py-3.5 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="assets-table-body" class="divide-y divide-slate-100">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="assets-empty-state" class="hidden py-12 text-center">
+                            <i data-lucide="search-x" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+                            <p class="text-slate-500 font-medium">Tidak ada aset yang sesuai dengan filter.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. PEMINJAMAN & RIWAYAT VIEW -->
+                <section id="view-loans" class="hidden space-y-5 fade-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <div>
+                            <h3 class="font-bold text-navy-900">Manajemen Peminjaman Aset</h3>
+                            <p class="text-xs text-slate-500">Catat peminjaman baru dan pantau tenggat pengembalian secara real-time</p>
+                        </div>
+                        <button onclick="openLoanModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-all shadow-sm">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            Catat Peminjaman
+                        </button>
+                    </div>
+
+                    <!-- Active Loans Table -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="p-4 sm:px-5 border-b border-slate-100 bg-slate-50/50">
+                            <h4 class="font-semibold text-navy-900 text-sm">Daftar Peminjaman Aktif & Riwayat</h4>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50 text-slate-600 text-xs uppercase font-semibold border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-5 py-3.5">Aset</th>
+                                        <th class="px-5 py-3.5">Peminjam / Divisi</th>
+                                        <th class="px-5 py-3.5">Tgl Pinjam</th>
+                                        <th class="px-5 py-3.5">Rencana Kembali</th>
+                                        <th class="px-5 py-3.5">Status</th>
+                                        <th class="px-5 py-3.5 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="loans-table-body" class="divide-y divide-slate-100">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="loans-empty-state" class="hidden py-12 text-center">
+                            <i data-lucide="clipboard-list" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+                            <p class="text-slate-500 font-medium">Belum ada catatan peminjaman aset.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. MAINTENANCE / SERVIS VIEW -->
+                <section id="view-maintenance" class="hidden space-y-5 fade-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <div>
+                            <h3 class="font-bold text-navy-900">Jadwal & Catatan Maintenance</h3>
+                            <p class="text-xs text-slate-500">Pantau aset yang sedang diservis, vendor perbaikan, dan estimasi biaya</p>
+                        </div>
+                        <button onclick="openMaintModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gold-500 hover:bg-gold-600 text-white transition-all shadow-sm">
+                            <i data-lucide="wrench" class="w-4 h-4"></i>
+                            Catat Servis Baru
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50 text-slate-600 text-xs uppercase font-semibold border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-5 py-3.5">Aset</th>
+                                        <th class="px-5 py-3.5">Keluhan / Pekerjaan</th>
+                                        <th class="px-5 py-3.5">Vendor / Teknisi</th>
+                                        <th class="px-5 py-3.5">Tgl Masuk</th>
+                                        <th class="px-5 py-3.5">Est. Biaya</th>
+                                        <th class="px-5 py-3.5">Status</th>
+                                        <th class="px-5 py-3.5 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="maint-table-body" class="divide-y divide-slate-100">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="maint-empty-state" class="hidden py-12 text-center">
+                            <i data-lucide="check-circle" class="w-10 h-10 text-emerald-300 mx-auto mb-2"></i>
+                            <p class="text-slate-500 font-medium">Tidak ada aset dalam antrean servis.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. LAPORAN & EKSPOR VIEW -->
+                <section id="view-reports" class="hidden space-y-5 fade-in">
+                    <!-- Action Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <div class="w-11 h-11 rounded-xl bg-forest-900/10 text-forest-900 flex items-center justify-center mb-4">
+                                    <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
+                                </div>
+                                <h3 class="text-lg font-bold text-navy-900">Ekspor Data Inventaris (CSV)</h3>
+                                <p class="text-sm text-slate-500 mt-1">Unduh seluruh database aset perusahaan lengkap dengan nilai perolehan, lokasi, status, dan PIC ke dalam format CSV yang kompatibel dengan Microsoft Excel & Google Sheets.</p>
+                            </div>
+                            <button onclick="exportToCSV()" class="mt-5 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-forest-900 hover:bg-forest-800 text-white transition-all shadow-sm w-full sm:w-auto">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                Unduh File CSV
+                            </button>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center mb-4">
+                                    <i data-lucide="message-circle" class="w-6 h-6"></i>
+                                </div>
+                                <h3 class="text-lg font-bold text-navy-900">Bagikan Ringkasan via WhatsApp</h3>
+                                <p class="text-sm text-slate-500 mt-1">Kirimkan laporan eksekutif singkat mengenai total aset, jumlah unit digunakan, servis aktif, dan total valuasi langsung ke grup manajemen atau pimpinan.</p>
+                            </div>
+                            <button onclick="shareWhatsApp()" class="mt-5 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-all shadow-sm w-full sm:w-auto">
+                                <i data-lucide="share-2" class="w-4 h-4"></i>
+                                Kirim Ringkasan WhatsApp
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Summary Table by Category & Simple Depreciation -->
+                    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-100">
+                            <h3 class="font-bold text-navy-900">Ringkasan Valuasi & Estimasi Penyusutan per Kategori</h3>
+                            <p class="text-xs text-slate-500">Perhitungan metode garis lurus sederhana (estimasi penyusutan 20% per tahun)</p>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50 text-slate-600 text-xs uppercase font-semibold border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-5 py-3.5">Kategori Aset</th>
+                                        <th class="px-5 py-3.5 text-center">Jumlah Unit</th>
+                                        <th class="px-5 py-3.5 text-right">Total Nilai Perolehan</th>
+                                        <th class="px-5 py-3.5 text-right">Est. Penyusutan / Thn (20%)</th>
+                                        <th class="px-5 py-3.5 text-right">Persentase Valuasi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reports-summary-body" class="divide-y divide-slate-100">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                                <tfoot id="reports-summary-foot" class="bg-slate-50 font-bold text-navy-900 border-t border-slate-200">
+                                    <!-- Populated by JS -->
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL: TAMBAH / EDIT ASET -->
+    <div id="asset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg border border-slate-200 overflow-hidden fade-in my-auto">
+            <div class="px-6 py-4 bg-forest-900 text-white flex items-center justify-between">
+                <h3 id="asset-modal-title" class="font-bold text-base">Tambah Aset Baru</h3>
+                <button onclick="closeModal('asset-modal')" class="text-emerald-200 hover:text-white p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="asset-form" onsubmit="saveAsset(event)" class="p-6 space-y-4">
+                <input type="hidden" id="asset-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kode Aset *</label>
+                        <input type="text" id="asset-code" required placeholder="Contoh: AST-009" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori *</label>
+                        <select id="asset-category" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                            <option value="Kamera & Audio">Kamera & Audio</option>
+                            <option value="Komputer & IT">Komputer & IT</option>
+                            <option value="Proyektor & Display">Proyektor & Display</option>
+                            <option value="Kendaraan">Kendaraan</option>
+                            <option value="Furnitur">Furnitur</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Aset *</label>
+                    <input type="text" id="asset-name" required placeholder="Contoh: Sony Alpha A7 IV Body" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-semibold text-slate-600">Lokasi Penyimpanan *</label>
+                            <button type="button" onclick="openLocationModal()" class="text-[11px] font-semibold text-emerald-600 hover:text-emerald-700 hover:underline flex items-center gap-0.5">
+                                <i data-lucide="settings-2" class="w-3 h-3"></i> Kelola
+                            </button>
+                        </div>
+                        <select id="asset-location" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none bg-white">
+                            <!-- Populated dynamically by JS -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Beli *</label>
+                        <input type="date" id="asset-date" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nilai Aset (Rp) *</label>
+                        <input type="number" id="asset-value" required min="0" placeholder="Contoh: 35000000" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Status / Kondisi *</label>
+                        <select id="asset-status" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                            <option value="Tersedia">Tersedia</option>
+                            <option value="Digunakan">Digunakan</option>
+                            <option value="Maintenance">Maintenance</option>
+                            <option value="Rusak">Rusak</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">PIC / Penanggung Jawab *</label>
+                    <input type="text" id="asset-pic" required placeholder="Contoh: Budi Santoso" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('asset-modal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-forest-900 hover:bg-forest-800 text-white transition-colors shadow-sm">Simpan Aset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: KELOLA LOKASI (TAMBAH & HAPUS) -->
+    <div id="location-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-navy-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 overflow-hidden fade-in">
+            <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="map-pin" class="w-5 h-5 text-emerald-400"></i>
+                    <h3 class="font-bold text-base">Kelola Lokasi Penyimpanan</h3>
+                </div>
+                <button onclick="closeModal('location-modal')" class="text-slate-300 hover:text-white p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-5">
+                <!-- Form Tambah Lokasi -->
+                <form onsubmit="addLocation(event)" class="space-y-2">
+                    <label class="block text-xs font-semibold text-slate-600">Tambah Lokasi Baru</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="new-location-input" required placeholder="Contoh: Gudang Utama Lt. 1" class="flex-1 px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                        <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors shadow-sm flex items-center gap-1.5 whitespace-nowrap">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Daftar Lokasi Tersedia -->
+                <div>
+                    <p class="text-xs font-semibold text-slate-600 mb-2">Daftar Lokasi Aktif (<span id="location-count">0</span>)</p>
+                    <ul id="location-list" class="max-h-60 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl bg-slate-50/50">
+                        <!-- Populated by JS -->
+                    </ul>
+                    <p class="text-[11px] text-slate-400 mt-2">
+                        * Lokasi yang sedang digunakan oleh aset tidak dapat dihapus sebelum aset dipindahkan.
+                    </p>
+                </div>
+
+                <div class="pt-2 flex justify-end border-t border-slate-100">
+                    <button type="button" onclick="closeModal('location-modal')" class="px-5 py-2 rounded-xl text-sm font-semibold bg-navy-900 hover:bg-navy-800 text-white transition-colors">Selesai</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CATAT PEMINJAMAN -->
+    <div id="loan-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 overflow-hidden fade-in">
+            <div class="px-6 py-4 bg-emerald-600 text-white flex items-center justify-between">
+                <h3 class="font-bold text-base">Catat Peminjaman Aset</h3>
+                <button onclick="closeModal('loan-modal')" class="text-emerald-100 hover:text-white p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="loan-form" onsubmit="saveLoan(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Aset (Hanya yang Tersedia) *</label>
+                    <select id="loan-asset-id" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Peminjam *</label>
+                        <input type="text" id="loan-borrower" required placeholder="Nama lengkap" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Divisi / Unit *</label>
+                        <input type="text" id="loan-division" required placeholder="Contoh: Marketing" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Pinjam *</label>
+                        <input type="date" id="loan-start" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Rencana Kembali *</label>
+                        <input type="date" id="loan-due" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
+                    </div>
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('loan-modal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">Simpan Peminjaman</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: CATAT MAINTENANCE -->
+    <div id="maint-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 overflow-hidden fade-in">
+            <div class="px-6 py-4 bg-gold-500 text-white flex items-center justify-between">
+                <h3 class="font-bold text-base">Catat Maintenance / Servis</h3>
+                <button onclick="closeModal('maint-modal')" class="text-amber-100 hover:text-white p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="maint-form" onsubmit="saveMaintenance(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Aset *</label>
+                    <select id="maint-asset-id" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Keluhan / Jenis Perawatan *</label>
+                    <input type="text" id="maint-issue" required placeholder="Contoh: Kalibrasi lensa & pembersihan sensor" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Vendor / Teknisi *</label>
+                        <input type="text" id="maint-vendor" required placeholder="Contoh: Sony Service Center" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Estimasi Biaya (Rp) *</label>
+                        <input type="number" id="maint-cost" required min="0" placeholder="Contoh: 750000" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Masuk Servis *</label>
+                    <input type="date" id="maint-date" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('maint-modal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-gold-500 hover:bg-gold-600 text-white shadow-sm">Simpan Servis</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ========================
+        // DATA & INITIALIZATION
+        // ========================
+        const STORAGE_KEYS = {
+            assets: 'asetku_assets_v1',
+            loans: 'asetku_loans_v1',
+            maintenance: 'asetku_maint_v1',
+            locations: 'asetku_locations_v1'
+        };
+
+        const DEFAULT_LOCATIONS = [
+            'Digibox',
+            'Ruang Admin & TI Lt. 2',
+            'Studio Lt. 3 Kampus'
+        ];
+
+        const DEFAULT_ASSETS = [
+            { id: '1', code: 'AST-001', name: 'Kamera Sony Alpha A7 IV', category: 'Kamera & Audio', location: 'Studio Lt. 3 Kampus', purchaseDate: '2024-03-15', value: 36500000, status: 'Digunakan', pic: 'Raka Pratama' },
+            { id: '2', code: 'AST-002', name: 'Tripod Manfrotto Befree GT', category: 'Kamera & Audio', location: 'Studio Lt. 3 Kampus', purchaseDate: '2024-03-20', value: 4200000, status: 'Tersedia', pic: 'Raka Pratama' },
+            { id: '3', code: 'AST-003', name: 'Mixer Audio Yamaha MG12XU', category: 'Kamera & Audio', location: 'Digibox', purchaseDate: '2023-11-10', value: 6800000, status: 'Tersedia', pic: 'Dina Lestari' },
+            { id: '4', code: 'AST-004', name: 'Laptop Dell Latitude 5440 i7', category: 'Komputer & IT', location: 'Ruang Admin & TI Lt. 2', purchaseDate: '2025-01-12', value: 18500000, status: 'Digunakan', pic: 'Budi Santoso' },
+            { id: '5', code: 'AST-005', name: 'MacBook Pro 14" M3', category: 'Komputer & IT', location: 'Ruang Admin & TI Lt. 2', purchaseDate: '2025-02-05', value: 29000000, status: 'Tersedia', pic: 'Siti Rahma' },
+            { id: '6', code: 'AST-006', name: 'Proyektor Epson EB-X500', category: 'Proyektor & Display', location: 'Digibox', purchaseDate: '2023-06-18', value: 7500000, status: 'Maintenance', pic: 'Hendra Wijaya' },
+            { id: '7', code: 'AST-007', name: 'Toyota Innova Zenix Hybrid', category: 'Kendaraan', location: 'Ruang Admin & TI Lt. 2', purchaseDate: '2024-08-01', value: 475000000, status: 'Tersedia', pic: 'Agus Setiawan' },
+            { id: '8', code: 'AST-008', name: 'Meja Rapat Kayu Jati 10 Kursi', category: 'Furnitur', location: 'Digibox', purchaseDate: '2022-09-14', value: 15000000, status: 'Tersedia', pic: 'General Affairs' }
+        ];
+
+        const DEFAULT_LOANS = [
+            { id: 'L1', assetId: '1', assetName: 'Kamera Sony Alpha A7 IV', assetCode: 'AST-001', borrower: 'Andi Kurniawan', division: 'Tim Kreatif', startDate: '2026-12-20', dueDate: '2026-12-25', status: 'Dipinjam' },
+            { id: 'L2', assetId: '4', assetName: 'Laptop Dell Latitude 5440 i7', assetCode: 'AST-004', borrower: 'Maya Puspita', division: 'Finance', startDate: '2026-12-27', dueDate: '2027-01-05', status: 'Dipinjam' },
+            { id: 'L3', assetId: '2', assetName: 'Tripod Manfrotto Befree GT', assetCode: 'AST-002', borrower: 'Raka Pratama', division: 'Multimedia', startDate: '2026-12-10', dueDate: '2026-12-12', status: 'Dikembalikan' }
+        ];
+
+        const DEFAULT_MAINT = [
+            { id: 'M1', assetId: '6', assetName: 'Proyektor Epson EB-X500', assetCode: 'AST-006', issue: 'Penggantian lampu proyektor & pembersihan filter', vendor: 'Epson Service Jogja', cost: 1250000, date: '2026-12-26', status: 'Proses' }
+        ];
+
+        let locations = JSON.parse(localStorage.getItem(STORAGE_KEYS.locations)) || DEFAULT_LOCATIONS;
+        let assets = JSON.parse(localStorage.getItem(STORAGE_KEYS.assets)) || DEFAULT_ASSETS;
+        let loans = JSON.parse(localStorage.getItem(STORAGE_KEYS.loans)) || DEFAULT_LOANS;
+        let maintenances = JSON.parse(localStorage.getItem(STORAGE_KEYS.maintenance)) || DEFAULT_MAINT;
+
+        let chartStatusInstance = null;
+        let chartCategoryInstance = null;
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEYS.locations, JSON.stringify(locations));
+            localStorage.setItem(STORAGE_KEYS.assets, JSON.stringify(assets));
+            localStorage.setItem(STORAGE_KEYS.loans, JSON.stringify(loans));
+            localStorage.setItem(STORAGE_KEYS.maintenance, JSON.stringify(maintenances));
+            updateAllUI();
+        }
+
+        function resetDemoData() {
+            if (!confirm('Kembalikan semua data (termasuk lokasi) ke contoh awal? Data yang Anda tambahkan akan direset.')) return;
+            locations = JSON.parse(JSON.stringify(DEFAULT_LOCATIONS));
+            assets = JSON.parse(JSON.stringify(DEFAULT_ASSETS));
+            loans = JSON.parse(JSON.stringify(DEFAULT_LOANS));
+            maintenances = JSON.parse(JSON.stringify(DEFAULT_MAINT));
+            saveData();
+            showToast('Data demo berhasil dipulihkan!', 'success');
+        }
+
+        // ========================
+        // LOCATION MANAGEMENT
+        // ========================
+        function renderLocationOptions() {
+            const filterSelect = document.getElementById('filter-location');
+            const assetSelect = document.getElementById('asset-location');
+            const currentFilterVal = filterSelect ? filterSelect.value : '';
+            const currentAssetVal = assetSelect ? assetSelect.value : '';
+
+            if (filterSelect) {
+                filterSelect.innerHTML = `<option value="">Semua Lokasi</option>` +
+                    locations.map(loc => `<option value="${escapeHtml(loc)}">${escapeHtml(loc)}</option>`).join('');
+                if (locations.includes(currentFilterVal)) {
+                    filterSelect.value = currentFilterVal;
+                }
+            }
+
+            if (assetSelect) {
+                assetSelect.innerHTML = locations.map(loc => `<option value="${escapeHtml(loc)}">${escapeHtml(loc)}</option>`).join('');
+                if (locations.includes(currentAssetVal)) {
+                    assetSelect.value = currentAssetVal;
+                }
+            }
+
+            const badge = document.getElementById('nav-badge-locations');
+            if (badge) badge.textContent = locations.length;
+        }
+
+        function openLocationModal() {
+            renderLocationList();
+            document.getElementById('new-location-input').value = '';
+            openModal('location-modal');
+        }
+
+        function renderLocationList() {
+            const listEl = document.getElementById('location-list');
+            document.getElementById('location-count').textContent = locations.length;
+
+            listEl.innerHTML = locations.map((loc, idx) => {
+                const countUsed = assets.filter(a => a.location === loc).length;
+                return `
+                    <li class="flex items-center justify-between px-4 py-2.5 text-sm hover:bg-white transition-colors">
+                        <div class="flex items-center gap-2.5 overflow-hidden">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                            <div class="truncate">
+                                <span class="font-medium text-navy-900">${escapeHtml(loc)}</span>
+                                <span class="text-xs text-slate-400 ml-1.5">(${countUsed} aset)</span>
+                            </div>
+                        </div>
+                        <button type="button" onclick="deleteLocation(${idx})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0" title="Hapus Lokasi">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </li>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function addLocation(e) {
+            e.preventDefault();
+            const input = document.getElementById('new-location-input');
+            const newLoc = input.value.trim();
+            if (!newLoc) return;
+
+            const exists = locations.some(l => l.toLowerCase() === newLoc.toLowerCase());
+            if (exists) {
+                showToast(`Lokasi "${newLoc}" sudah ada!`, 'warning');
+                return;
+            }
+
+            locations.push(newLoc);
+            input.value = '';
+            saveData();
+            renderLocationList();
+
+            // Otomatis pilih lokasi yang baru ditambahkan di form aset jika modal aset sedang terbuka
+            const assetSelect = document.getElementById('asset-location');
+            if (assetSelect) assetSelect.value = newLoc;
+
+            showToast(`Lokasi "${newLoc}" berhasil ditambahkan!`);
+        }
+
+        function deleteLocation(index) {
+            const locName = locations[index];
+            if (!locName) return;
+
+            if (locations.length <= 1) {
+                showToast('Minimal harus ada 1 lokasi tersisa.', 'warning');
+                return;
+            }
+
+            const usedCount = assets.filter(a => a.location === locName).length;
+            if (usedCount > 0) {
+                showToast(`Tidak bisa menghapus "${locName}" karena masih dipakai oleh ${usedCount} aset.`, 'warning');
+                return;
+            }
+
+            if (!confirm(`Hapus lokasi "${locName}" dari daftar?`)) return;
+
+            locations.splice(index, 1);
+            saveData();
+            renderLocationList();
+            showToast(`Lokasi "${locName}" telah dihapus.`, 'warning');
+        }
+
+        // ========================
+        // UTILITIES & FORMATTERS
+        // ========================
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[m]);
+        }
+
+        function formatRupiah(num) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(num || 0);
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const d = new Date(dateStr);
+            return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        function getTodayStr() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function isOverdue(dueDateStr, status) {
+            if (status !== 'Dipinjam') return false;
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            const due = new Date(dueDateStr);
+            due.setHours(0,0,0,0);
+            return due < today;
+        }
+
+        function getStatusBadge(status) {
+            const map = {
+                'Tersedia': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'Digunakan': 'bg-blue-50 text-blue-700 border-blue-200',
+                'Dipinjam': 'bg-blue-50 text-blue-700 border-blue-200',
+                'Maintenance': 'bg-amber-50 text-amber-700 border-amber-200',
+                'Proses': 'bg-amber-50 text-amber-700 border-amber-200',
+                'Rusak': 'bg-rose-50 text-rose-700 border-rose-200',
+                'Dikembalikan': 'bg-slate-100 text-slate-600 border-slate-200',
+                'Selesai': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'Terlambat': 'bg-rose-100 text-rose-700 border-rose-300 font-bold'
+            };
+            const cls = map[status] || 'bg-slate-100 text-slate-700 border-slate-200';
+            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${cls}">${status}</span>`;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const bg = type === 'success' ? 'bg-forest-900 text-white border-emerald-500' : type === 'warning' ? 'bg-amber-600 text-white border-amber-400' : 'bg-rose-600 text-white border-rose-400';
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border-l-4 text-sm font-medium fade-in ${bg}`;
+            toast.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle-2' : 'alert-circle'}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ========================
+        // NAVIGATION & MODALS
+        // ========================
+        function toggleSidebar() {
+            const sb = document.getElementById('sidebar');
+            const bd = document.getElementById('sidebar-backdrop');
+            sb.classList.toggle('-translate-x-full');
+            bd.classList.toggle('hidden');
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 bg-forest-900 text-white border-l-4 border-emerald-500 shadow-sm';
+                } else {
+                    btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-slate-300 hover:bg-slate-800/80 hover:text-white border-l-4 border-transparent';
+                }
+            });
+
+            const titles = {
+                dashboard: 'Dashboard Ringkasan',
+                assets: 'Daftar Aset & Inventaris',
+                loans: 'Peminjaman & Riwayat',
+                maintenance: 'Maintenance & Servis',
+                reports: 'Laporan & Ekspor Data'
+            };
+            document.getElementById('page-title').textContent = titles[tabName] || 'Dashboard';
+
+            const sb = document.getElementById('sidebar');
+            if (!sb.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+                toggleSidebar();
+            }
+
+            if (tabName === 'dashboard') renderCharts();
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        // ========================
+        // ASSET CRUD
+        // ========================
+        function openAssetModal(editId = null) {
+            document.getElementById('asset-form').reset();
+            renderLocationOptions();
+
+            if (editId) {
+                const a = assets.find(x => x.id === editId);
+                if (!a) return;
+                document.getElementById('asset-modal-title').textContent = 'Edit Data Aset';
+                document.getElementById('asset-id').value = a.id;
+                document.getElementById('asset-code').value = a.code;
+                document.getElementById('asset-name').value = a.name;
+                document.getElementById('asset-category').value = a.category;
+                if (!locations.includes(a.location)) {
+                    locations.push(a.location);
+                    renderLocationOptions();
+                }
+                document.getElementById('asset-location').value = a.location;
+                document.getElementById('asset-date').value = a.purchaseDate;
+                document.getElementById('asset-value').value = a.value;
+                document.getElementById('asset-status').value = a.status;
+                document.getElementById('asset-pic').value = a.pic;
+            } else {
+                document.getElementById('asset-modal-title').textContent = 'Tambah Aset Baru';
+                document.getElementById('asset-id').value = '';
+                document.getElementById('asset-date').value = getTodayStr();
+                const nextNum = String(assets.length + 1).padStart(3, '0');
+                document.getElementById('asset-code').value = `AST-${nextNum}`;
+            }
+            openModal('asset-modal');
+        }
+
+        function saveAsset(e) {
+            e.preventDefault();
+            const id = document.getElementById('asset-id').value;
+            const payload = {
+                id: id || String(Date.now()),
+                code: document.getElementById('asset-code').value.trim(),
+                name: document.getElementById('asset-name').value.trim(),
+                category: document.getElementById('asset-category').value,
+                location: document.getElementById('asset-location').value,
+                purchaseDate: document.getElementById('asset-date').value,
+                value: Number(document.getElementById('asset-value').value),
+                status: document.getElementById('asset-status').value,
+                pic: document.getElementById('asset-pic').value.trim()
+            };
+
+            if (id) {
+                const idx = assets.findIndex(x => x.id === id);
+                if (idx !== -1) assets[idx] = payload;
+                showToast('Data aset berhasil diperbarui!');
+            } else {
+                assets.unshift(payload);
+                showToast('Aset baru berhasil ditambahkan!');
+            }
+
+            closeModal('asset-modal');
+            saveData();
+        }
+
+        function deleteAsset(id) {
+            const a = assets.find(x => x.id === id);
+            if (!a) return;
+            if (!confirm(`Hapus aset "${a.name}" (${a.code}) secara permanen?`)) return;
+            assets = assets.filter(x => x.id !== id);
+            saveData();
+            showToast('Aset telah dihapus.', 'warning');
+        }
+
+        // ========================
+        // LOANS CRUD
+        // ========================
+        function openLoanModal() {
+            const select = document.getElementById('loan-asset-id');
+            const available = assets.filter(a => a.status === 'Tersedia');
+            if (available.length === 0) {
+                showToast('Tidak ada aset yang berstatus Tersedia saat ini.', 'warning');
+                return;
+            }
+            select.innerHTML = available.map(a => `<option value="${a.id}">${a.code} - ${a.name}</option>`).join('');
+            document.getElementById('loan-form').reset();
+            document.getElementById('loan-start').value = getTodayStr();
+            const due = new Date();
+            due.setDate(due.getDate() + 3);
+            document.getElementById('loan-due').value = due.toISOString().split('T')[0];
+            openModal('loan-modal');
+        }
+
+        function saveLoan(e) {
+            e.preventDefault();
+            const assetId = document.getElementById('loan-asset-id').value;
+            const asset = assets.find(a => a.id === assetId);
+            if (!asset) return;
+
+            const newLoan = {
+                id: 'L' + Date.now(),
+                assetId: asset.id,
+                assetName: asset.name,
+                assetCode: asset.code,
+                borrower: document.getElementById('loan-borrower').value.trim(),
+                division: document.getElementById('loan-division').value.trim(),
+                startDate: document.getElementById('loan-start').value,
+                dueDate: document.getElementById('loan-due').value,
+                status: 'Dipinjam'
+            };
+
+            loans.unshift(newLoan);
+            asset.status = 'Digunakan';
+            closeModal('loan-modal');
+            saveData();
+            showToast(`Peminjaman "${asset.name}" dicatat!`);
+        }
+
+        function returnLoan(loanId) {
+            const loan = loans.find(l => l.id === loanId);
+            if (!loan) return;
+            loan.status = 'Dikembalikan';
+            const asset = assets.find(a => a.id === loan.assetId);
+            if (asset) asset.status = 'Tersedia';
+            saveData();
+            showToast(`Aset "${loan.assetName}" telah dikembalikan & Tersedia.`);
+        }
+
+        // ========================
+        // MAINTENANCE CRUD
+        // ========================
+        function openMaintModal() {
+            const select = document.getElementById('maint-asset-id');
+            if (assets.length === 0) return;
+            select.innerHTML = assets.map(a => `<option value="${a.id}">${a.code} - ${a.name} (${a.status})</option>`).join('');
+            document.getElementById('maint-form').reset();
+            document.getElementById('maint-date').value = getTodayStr();
+            openModal('maint-modal');
+        }
+
+        function saveMaintenance(e) {
+            e.preventDefault();
+            const assetId = document.getElementById('maint-asset-id').value;
+            const asset = assets.find(a => a.id === assetId);
+            if (!asset) return;
+
+            const newMaint = {
+                id: 'M' + Date.now(),
+                assetId: asset.id,
+                assetName: asset.name,
+                assetCode: asset.code,
+                issue: document.getElementById('maint-issue').value.trim(),
+                vendor: document.getElementById('maint-vendor').value.trim(),
+                cost: Number(document.getElementById('maint-cost').value),
+                date: document.getElementById('maint-date').value,
+                status: 'Proses'
+            };
+
+            maintenances.unshift(newMaint);
+            asset.status = 'Maintenance';
+            closeModal('maint-modal');
+            saveData();
+            showToast(`Jadwal servis untuk "${asset.name}" dicatat!`);
+        }
+
+        function completeMaintenance(maintId) {
+            const m = maintenances.find(x => x.id === maintId);
+            if (!m) return;
+            m.status = 'Selesai';
+            const asset = assets.find(a => a.id === m.assetId);
+            if (asset) asset.status = 'Tersedia';
+            saveData();
+            showToast(`Servis "${m.assetName}" selesai! Status kembali Tersedia.`);
+        }
+
+        // ========================
+        // RENDERING FUNCTIONS
+        // ========================
+        function updateAllUI() {
+            renderLocationOptions();
+            renderKPIs();
+            renderAssetsTable();
+            renderLoansTable();
+            renderMaintTable();
+            renderDashboardRecent();
+            renderReportsSummary();
+            renderCharts();
+            lucide.createIcons();
+        }
+
+        function renderKPIs() {
+            const total = assets.length;
+            const available = assets.filter(a => a.status === 'Tersedia').length;
+            const inUse = assets.filter(a => a.status === 'Digunakan').length;
+            const maint = assets.filter(a => a.status === 'Maintenance').length;
+            const totalVal = assets.reduce((sum, a) => sum + Number(a.value || 0), 0);
+
+            document.getElementById('kpi-total-assets').textContent = total;
+            document.getElementById('kpi-available-sub').innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> ${available} tersedia siap pakai`;
+            document.getElementById('kpi-inuse-assets').textContent = inUse;
+            document.getElementById('kpi-maint-assets').textContent = maint;
+            document.getElementById('kpi-total-value').textContent = formatRupiah(totalVal);
+
+            document.getElementById('nav-badge-assets').textContent = total;
+            document.getElementById('nav-badge-loans').textContent = loans.filter(l => l.status === 'Dipinjam').length;
+            document.getElementById('nav-badge-maint').textContent = maintenances.filter(m => m.status === 'Proses').length;
+        }
+
+        function renderAssetsTable() {
+            const q = document.getElementById('search-asset').value.toLowerCase();
+            const cat = document.getElementById('filter-category').value;
+            const loc = document.getElementById('filter-location').value;
+            const st = document.getElementById('filter-status').value;
+
+            const filtered = assets.filter(a => {
+                const matchQ = a.name.toLowerCase().includes(q) || a.code.toLowerCase().includes(q) || a.pic.toLowerCase().includes(q);
+                const matchCat = !cat || a.category === cat;
+                const matchLoc = !loc || a.location === loc;
+                const matchSt = !st || a.status === st;
+                return matchQ && matchCat && matchLoc && matchSt;
+            });
+
+            const tbody = document.getElementById('assets-table-body');
+            const empty = document.getElementById('assets-empty-state');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            tbody.innerHTML = filtered.map(a => `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="px-5 py-3.5">
+                        <div class="font-bold text-navy-900">${escapeHtml(a.name)}</div>
+                        <div class="text-xs text-slate-500 font-mono mt-0.5">${escapeHtml(a.code)} • Beli: ${formatDate(a.purchaseDate)}</div>
+                    </td>
+                    <td class="px-5 py-3.5 text-slate-600">${escapeHtml(a.category)}</td>
+                    <td class="px-5 py-3.5 text-slate-600">${escapeHtml(a.location)}</td>
+                    <td class="px-5 py-3.5 font-medium text-slate-700">${escapeHtml(a.pic)}</td>
+                    <td class="px-5 py-3.5 font-semibold text-navy-900 whitespace-nowrap">${formatRupiah(a.value)}</td>
+                    <td class="px-5 py-3.5">${getStatusBadge(a.status)}</td>
+                    <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                        <button onclick="openAssetModal('${a.id}')" class="p-1.5 text-slate-500 hover:text-forest-900 hover:bg-emerald-50 rounded-lg transition-colors" title="Edit">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="deleteAsset('${a.id}')" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors ml-1" title="Hapus">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderLoansTable() {
+            const tbody = document.getElementById('loans-table-body');
+            const empty = document.getElementById('loans-empty-state');
+            if (loans.length === 0) {
+                tbody.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            tbody.innerHTML = loans.map(l => {
+                const overdue = isOverdue(l.dueDate, l.status);
+                const badgeStatus = overdue ? 'Terlambat' : l.status;
+                return `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="px-5 py-3.5">
+                            <div class="font-bold text-navy-900">${escapeHtml(l.assetName)}</div>
+                            <div class="text-xs text-slate-500 font-mono">${escapeHtml(l.assetCode)}</div>
+                        </td>
+                        <td class="px-5 py-3.5">
+                            <div class="font-medium text-slate-800">${escapeHtml(l.borrower)}</div>
+                            <div class="text-xs text-slate-500">${escapeHtml(l.division)}</div>
+                        </td>
+                        <td class="px-5 py-3.5 text-slate-600 whitespace-nowrap">${formatDate(l.startDate)}</td>
+                        <td class="px-5 py-3.5 ${overdue ? 'text-rose-600 font-bold' : 'text-slate-600'} whitespace-nowrap">${formatDate(l.dueDate)}</td>
+                        <td class="px-5 py-3.5">${getStatusBadge(badgeStatus)}</td>
+                        <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                            ${l.status === 'Dipinjam' ? `
+                                <button onclick="returnLoan('${l.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors shadow-sm">
+                                    Kembalikan
+                                </button>
+                            ` : `<span class="text-xs text-slate-400 italic">Selesai</span>`}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderMaintTable() {
+            const tbody = document.getElementById('maint-table-body');
+            const empty = document.getElementById('maint-empty-state');
+            if (maintenances.length === 0) {
+                tbody.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            tbody.innerHTML = maintenances.map(m => `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="px-5 py-3.5">
+                        <div class="font-bold text-navy-900">${escapeHtml(m.assetName)}</div>
+                        <div class="text-xs text-slate-500 font-mono">${escapeHtml(m.assetCode)}</div>
+                    </td>
+                    <td class="px-5 py-3.5 text-slate-700 max-w-xs">${escapeHtml(m.issue)}</td>
+                    <td class="px-5 py-3.5 text-slate-600">${escapeHtml(m.vendor)}</td>
+                    <td class="px-5 py-3.5 text-slate-600 whitespace-nowrap">${formatDate(m.date)}</td>
+                    <td class="px-5 py-3.5 font-semibold text-navy-900 whitespace-nowrap">${formatRupiah(m.cost)}</td>
+                    <td class="px-5 py-3.5">${getStatusBadge(m.status)}</td>
+                    <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                        ${m.status === 'Proses' ? `
+                            <button onclick="completeMaintenance('${m.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-forest-900 hover:bg-forest-800 text-white transition-colors shadow-sm">
+                                Selesai Servis
+                            </button>
+                        ` : `<span class="text-xs text-slate-400 italic">Terarsip</span>`}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderDashboardRecent() {
+            const tbody = document.getElementById('dashboard-recent-table');
+            const combined = [
+                ...loans.slice(0, 4).map(l => ({
+                    title: l.assetName,
+                    code: l.assetCode,
+                    person: `${l.borrower} (${l.division})`,
+                    date: l.startDate,
+                    type: 'Peminjaman',
+                    status: isOverdue(l.dueDate, l.status) ? 'Terlambat' : l.status
+                })),
+                ...maintenances.slice(0, 2).map(m => ({
+                    title: m.assetName,
+                    code: m.assetCode,
+                    person: m.vendor,
+                    date: m.date,
+                    type: 'Maintenance',
+                    status: m.status
+                }))
+            ].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+
+            tbody.innerHTML = combined.map(item => `
+                <tr class="hover:bg-slate-50/70 transition-colors">
+                    <td class="px-5 py-3">
+                        <div class="font-semibold text-navy-900">${escapeHtml(item.title)}</div>
+                        <div class="text-xs text-slate-400 font-mono">${escapeHtml(item.code)}</div>
+                    </td>
+                    <td class="px-5 py-3 text-slate-600">${escapeHtml(item.person)}</td>
+                    <td class="px-5 py-3 text-slate-500 whitespace-nowrap">${formatDate(item.date)}</td>
+                    <td class="px-5 py-3">
+                        <span class="text-xs font-medium text-slate-600">${item.type}</span>
+                    </td>
+                    <td class="px-5 py-3 text-right">${getStatusBadge(item.status)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderReportsSummary() {
+            const categories = ['Kamera & Audio', 'Komputer & IT', 'Proyektor & Display', 'Kendaraan', 'Furnitur'];
+            const totalAllValue = assets.reduce((s, a) => s + Number(a.value || 0), 0) || 1;
+            let totalUnits = 0, totalDep = 0;
+
+            const tbody = document.getElementById('reports-summary-body');
+            tbody.innerHTML = categories.map(cat => {
+                const items = assets.filter(a => a.category === cat);
+                const val = items.reduce((s, a) => s + Number(a.value || 0), 0);
+                const dep = val * 0.2;
+                const pct = ((val / totalAllValue) * 100).toFixed(1);
+                totalUnits += items.length;
+                totalDep += dep;
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-5 py-3.5 font-semibold text-navy-900">${cat}</td>
+                        <td class="px-5 py-3.5 text-center text-slate-700">${items.length}</td>
+                        <td class="px-5 py-3.5 text-right font-medium text-slate-800">${formatRupiah(val)}</td>
+                        <td class="px-5 py-3.5 text-right text-amber-700">${formatRupiah(dep)}</td>
+                        <td class="px-5 py-3.5 text-right">
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold">${pct}%</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('reports-summary-foot').innerHTML = `
+                <tr>
+                    <td class="px-5 py-4">TOTAL KESELURUHAN</td>
+                    <td class="px-5 py-4 text-center">${totalUnits}</td>
+                    <td class="px-5 py-4 text-right">${formatRupiah(assets.reduce((s, a) => s + Number(a.value || 0), 0))}</td>
+                    <td class="px-5 py-4 text-right text-amber-700">${formatRupiah(totalDep)}</td>
+                    <td class="px-5 py-4 text-right">100%</td>
+                </tr>
+            `;
+        }
+
+        // ========================
+        // CHARTS (Chart.js)
+        // ========================
+        function renderCharts() {
+            const statusLabels = ['Tersedia', 'Digunakan', 'Maintenance', 'Rusak'];
+            const statusCounts = statusLabels.map(st => assets.filter(a => a.status === st).length);
+
+            const ctxStatus = document.getElementById('chartStatus').getContext('2d');
+            if (chartStatusInstance) chartStatusInstance.destroy();
+            chartStatusInstance = new Chart(ctxStatus, {
+                type: 'doughnut',
+                data: {
+                    labels: statusLabels,
+                    datasets: [{
+                        data: statusCounts,
+                        backgroundColor: ['#10b981', '#0f172a', '#d97706', '#e11d48'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { usePointStyle: true, padding: 15, font: { family: 'Inter', size: 12 } }
+                        }
+                    }
+                }
+            });
+
+            const categories = ['Kamera & Audio', 'Komputer & IT', 'Proyektor & Display', 'Kendaraan', 'Furnitur'];
+            const catCounts = categories.map(c => assets.filter(a => a.category === c).length);
+
+            const ctxCat = document.getElementById('chartCategory').getContext('2d');
+            if (chartCategoryInstance) chartCategoryInstance.destroy();
+            chartCategoryInstance = new Chart(ctxCat, {
+                type: 'bar',
+                data: {
+                    labels: categories,
+                    datasets: [{
+                        label: 'Jumlah Unit',
+                        data: catCounts,
+                        backgroundColor: '#064e3b',
+                        hoverBackgroundColor: '#10b981',
+                        borderRadius: 8,
+                        barPercentage: 0.55
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1, font: { family: 'Inter' } },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: {
+                            ticks: { font: { family: 'Inter', size: 11 } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ========================
+        // EXPORT & WHATSAPP
+        // ========================
+        function exportToCSV() {
+            const headers = ['Kode Aset', 'Nama Aset', 'Kategori', 'Lokasi', 'Tanggal Beli', 'Nilai (Rp)', 'Status', 'PIC'];
+            const rows = assets.map(a => [
+                a.code,
+                `"${a.name.replace(/"/g, '""')}"`,
+                `"${a.category}"`,
+                `"${a.location}"`,
+                a.purchaseDate,
+                a.value,
+                a.status,
+                `"${a.pic}"`
+            ]);
+            const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', `Laporan_Aset_AsetKu_${getTodayStr()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('File CSV berhasil diunduh!');
+        }
+
+        function shareWhatsApp() {
+            const total = assets.length;
+            const avail = assets.filter(a => a.status === 'Tersedia').length;
+            const inUse = assets.filter(a => a.status === 'Digunakan').length;
+            const maint = assets.filter(a => a.status === 'Maintenance').length;
+            const totalVal = formatRupiah(assets.reduce((s, a) => s + Number(a.value || 0), 0));
+            const today = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+            const text = `*RINGKASAN MANAJEMEN ASET*\nTanggal: ${today}\n\n` +
+                `• Total Aset: *${total} unit*\n` +
+                `• Tersedia: *${avail} unit*\n` +
+                `• Sedang Digunakan: *${inUse} unit*\n` +
+                `• Dalam Maintenance: *${maint} unit*\n` +
+                `• Total Nilai Aset: *${totalVal}*\n\n` +
+                `_Dikirim melalui Sistem AsetKu Pro_`;
+
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        // ========================
+        // BOOTSTRAP APP
+        // ========================
+        window.addEventListener('DOMContentLoaded', () => {
+            const now = new Date();
+            document.getElementById('current-date').textContent = now.toLocaleDateString('id-ID', {
+                weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+            });
+            updateAllUI();
+        });
+    </script>
+</body>
+</html>
