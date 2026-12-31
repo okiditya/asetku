@@ -90,7 +90,7 @@
                     </div>
                     <div>
                         <h1 class="font-bold text-base tracking-tight leading-none text-white">AsetKu <span class="text-gold-500">Pro</span></h1>
-                        <p class="text-[11px] text-emerald-300/80 mt-0.5 font-medium">Enterprise Asset Suite</p>
+                        <p class="text-[11px] text-emerald-300/80 mt-0.5 font-medium">Cloud Asset Suite</p>
                     </div>
                 </div>
                 <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
@@ -148,8 +148,8 @@
             </nav>
 
             <!-- Sidebar Footer -->
-            <div class="p-4 border-t border-slate-800 bg-navy-950/50">
-                <div class="flex items-center gap-3 mb-3">
+            <div class="p-4 border-t border-slate-800 bg-navy-950/50 space-y-2">
+                <div class="flex items-center gap-3 mb-2">
                     <div class="w-9 h-9 rounded-full bg-forest-900 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-sm">
                         AD
                     </div>
@@ -158,6 +158,10 @@
                         <p class="text-xs text-slate-400 truncate">General Affairs & IT</p>
                     </div>
                 </div>
+                <button onclick="loadFromFirebase(true)" class="w-full flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg text-xs font-medium text-emerald-300 hover:text-white hover:bg-forest-900 transition-colors border border-slate-800">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    Sinkron Ulang Cloud
+                </button>
                 <button onclick="resetDemoData()" class="w-full flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg text-xs font-medium text-slate-400 hover:text-amber-400 hover:bg-slate-800/80 transition-colors border border-slate-800">
                     <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                     Reset Data Demo
@@ -180,6 +184,12 @@
                 </div>
 
                 <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Indikator Status Firebase -->
+                    <div id="sync-status" onclick="loadFromFirebase(true)" class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 transition-all" title="Klik untuk menyinkronkan ulang dengan Firebase">
+                        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                        <span class="hidden md:inline">Menghubungkan...</span>
+                    </div>
+
                     <button onclick="shareWhatsApp()" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-all shadow-sm" title="Bagikan Ringkasan via WhatsApp">
                         <i data-lucide="share-2" class="w-4 h-4"></i>
                         <span class="hidden sm:inline">WhatsApp</span>
@@ -198,7 +208,6 @@
                 <section id="view-dashboard" class="space-y-6 fade-in">
                     <!-- 4 KPI Cards -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
-                        <!-- Total Aset -->
                         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
                             <div class="flex items-start justify-between">
                                 <div>
@@ -214,7 +223,6 @@
                             </div>
                         </div>
 
-                        <!-- Aset Aktif / Digunakan -->
                         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
                             <div class="flex items-start justify-between">
                                 <div>
@@ -230,7 +238,6 @@
                             </div>
                         </div>
 
-                        <!-- Dalam Maintenance -->
                         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
                             <div class="flex items-start justify-between">
                                 <div>
@@ -246,7 +253,6 @@
                             </div>
                         </div>
 
-                        <!-- Total Nilai Aset -->
                         <div class="bg-gradient-to-br from-forest-900 to-navy-900 rounded-2xl p-5 text-white shadow-lg shadow-forest-900/20 relative overflow-hidden">
                             <div class="absolute -right-4 -bottom-4 w-24 h-24 rounded-full bg-emerald-500/10 blur-xl"></div>
                             <div class="flex items-start justify-between relative z-10">
@@ -266,7 +272,6 @@
 
                     <!-- Charts Section -->
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                        <!-- Donut Chart: Status Aset -->
                         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col">
                             <div class="flex items-center justify-between mb-4">
                                 <div>
@@ -282,7 +287,6 @@
                             </div>
                         </div>
 
-                        <!-- Bar Chart: Aset per Kategori -->
                         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm lg:col-span-2 flex flex-col">
                             <div class="flex items-center justify-between mb-4">
                                 <div>
@@ -321,9 +325,7 @@
                                         <th class="px-5 py-3.5 text-right">Status</th>
                                     </tr>
                                 </thead>
-                                <tbody id="dashboard-recent-table" class="divide-y divide-slate-100">
-                                    <!-- Populated by JS -->
-                                </tbody>
+                                <tbody id="dashboard-recent-table" class="divide-y divide-slate-100"></tbody>
                             </table>
                         </div>
                     </div>
@@ -331,7 +333,6 @@
 
                 <!-- 2. DAFTAR ASET VIEW -->
                 <section id="view-assets" class="hidden space-y-5 fade-in">
-                    <!-- Filter & Search Bar -->
                     <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
                         <div class="flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between">
                             <div class="relative flex-1">
@@ -347,7 +348,6 @@
                                     <option value="Kendaraan">Kendaraan</option>
                                     <option value="Furnitur">Furnitur</option>
                                 </select>
-                                <!-- Filter Lokasi Dinamis -->
                                 <select id="filter-location" onchange="renderAssetsTable()" class="px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500">
                                     <option value="">Semua Lokasi</option>
                                 </select>
@@ -358,7 +358,7 @@
                                     <option value="Maintenance">Maintenance</option>
                                     <option value="Rusak">Rusak</option>
                                 </select>
-                                <button onclick="openLocationModal()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-all whitespace-nowrap" title="Tambah atau hapus lokasi">
+                                <button onclick="openLocationModal()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-all whitespace-nowrap">
                                     <i data-lucide="map-pin" class="w-4 h-4"></i>
                                     Kelola Lokasi
                                 </button>
@@ -370,7 +370,6 @@
                         </div>
                     </div>
 
-                    <!-- Assets Table Card -->
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
                         <div class="overflow-x-auto">
                             <table class="w-full text-sm text-left">
@@ -385,9 +384,7 @@
                                         <th class="px-5 py-3.5 text-right">Aksi</th>
                                     </tr>
                                 </thead>
-                                <tbody id="assets-table-body" class="divide-y divide-slate-100">
-                                    <!-- Populated by JS -->
-                                </tbody>
+                                <tbody id="assets-table-body" class="divide-y divide-slate-100"></tbody>
                             </table>
                         </div>
                         <div id="assets-empty-state" class="hidden py-12 text-center">
@@ -410,7 +407,6 @@
                         </button>
                     </div>
 
-                    <!-- Active Loans Table -->
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
                         <div class="p-4 sm:px-5 border-b border-slate-100 bg-slate-50/50">
                             <h4 class="font-semibold text-navy-900 text-sm">Daftar Peminjaman Aktif & Riwayat</h4>
@@ -427,9 +423,7 @@
                                         <th class="px-5 py-3.5 text-right">Aksi</th>
                                     </tr>
                                 </thead>
-                                <tbody id="loans-table-body" class="divide-y divide-slate-100">
-                                    <!-- Populated by JS -->
-                                </tbody>
+                                <tbody id="loans-table-body" class="divide-y divide-slate-100"></tbody>
                             </table>
                         </div>
                         <div id="loans-empty-state" class="hidden py-12 text-center">
@@ -466,9 +460,7 @@
                                         <th class="px-5 py-3.5 text-right">Aksi</th>
                                     </tr>
                                 </thead>
-                                <tbody id="maint-table-body" class="divide-y divide-slate-100">
-                                    <!-- Populated by JS -->
-                                </tbody>
+                                <tbody id="maint-table-body" class="divide-y divide-slate-100"></tbody>
                             </table>
                         </div>
                         <div id="maint-empty-state" class="hidden py-12 text-center">
@@ -480,7 +472,6 @@
 
                 <!-- 5. LAPORAN & EKSPOR VIEW -->
                 <section id="view-reports" class="hidden space-y-5 fade-in">
-                    <!-- Action Cards -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
                             <div>
@@ -488,7 +479,7 @@
                                     <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
                                 </div>
                                 <h3 class="text-lg font-bold text-navy-900">Ekspor Data Inventaris (CSV)</h3>
-                                <p class="text-sm text-slate-500 mt-1">Unduh seluruh database aset perusahaan lengkap dengan nilai perolehan, lokasi, status, dan PIC ke dalam format CSV yang kompatibel dengan Microsoft Excel & Google Sheets.</p>
+                                <p class="text-sm text-slate-500 mt-1">Unduh seluruh database aset perusahaan lengkap dengan nilai perolehan, lokasi, status, dan PIC ke dalam format CSV.</p>
                             </div>
                             <button onclick="exportToCSV()" class="mt-5 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-forest-900 hover:bg-forest-800 text-white transition-all shadow-sm w-full sm:w-auto">
                                 <i data-lucide="download" class="w-4 h-4"></i>
@@ -502,7 +493,7 @@
                                     <i data-lucide="message-circle" class="w-6 h-6"></i>
                                 </div>
                                 <h3 class="text-lg font-bold text-navy-900">Bagikan Ringkasan via WhatsApp</h3>
-                                <p class="text-sm text-slate-500 mt-1">Kirimkan laporan eksekutif singkat mengenai total aset, jumlah unit digunakan, servis aktif, dan total valuasi langsung ke grup manajemen atau pimpinan.</p>
+                                <p class="text-sm text-slate-500 mt-1">Kirimkan laporan eksekutif singkat mengenai total aset, jumlah unit digunakan, servis aktif, dan total valuasi.</p>
                             </div>
                             <button onclick="shareWhatsApp()" class="mt-5 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-all shadow-sm w-full sm:w-auto">
                                 <i data-lucide="share-2" class="w-4 h-4"></i>
@@ -511,7 +502,6 @@
                         </div>
                     </div>
 
-                    <!-- Summary Table by Category & Simple Depreciation -->
                     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
                         <div class="p-5 border-b border-slate-100">
                             <h3 class="font-bold text-navy-900">Ringkasan Valuasi & Estimasi Penyusutan per Kategori</h3>
@@ -528,12 +518,8 @@
                                         <th class="px-5 py-3.5 text-right">Persentase Valuasi</th>
                                     </tr>
                                 </thead>
-                                <tbody id="reports-summary-body" class="divide-y divide-slate-100">
-                                    <!-- Populated by JS -->
-                                </tbody>
-                                <tfoot id="reports-summary-foot" class="bg-slate-50 font-bold text-navy-900 border-t border-slate-200">
-                                    <!-- Populated by JS -->
-                                </tfoot>
+                                <tbody id="reports-summary-body" class="divide-y divide-slate-100"></tbody>
+                                <tfoot id="reports-summary-foot" class="bg-slate-50 font-bold text-navy-900 border-t border-slate-200"></tfoot>
                             </table>
                         </div>
                     </div>
@@ -582,9 +568,7 @@
                                 <i data-lucide="settings-2" class="w-3 h-3"></i> Kelola
                             </button>
                         </div>
-                        <select id="asset-location" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none bg-white">
-                            <!-- Populated dynamically by JS -->
-                        </select>
+                        <select id="asset-location" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none bg-white"></select>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Beli *</label>
@@ -618,7 +602,7 @@
         </div>
     </div>
 
-    <!-- MODAL: KELOLA LOKASI (TAMBAH & HAPUS) -->
+    <!-- MODAL: KELOLA LOKASI -->
     <div id="location-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-navy-900/60 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 overflow-hidden fade-in">
             <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between">
@@ -631,7 +615,6 @@
                 </button>
             </div>
             <div class="p-6 space-y-5">
-                <!-- Form Tambah Lokasi -->
                 <form onsubmit="addLocation(event)" class="space-y-2">
                     <label class="block text-xs font-semibold text-slate-600">Tambah Lokasi Baru</label>
                     <div class="flex gap-2">
@@ -642,12 +625,9 @@
                     </div>
                 </form>
 
-                <!-- Daftar Lokasi Tersedia -->
                 <div>
                     <p class="text-xs font-semibold text-slate-600 mb-2">Daftar Lokasi Aktif (<span id="location-count">0</span>)</p>
-                    <ul id="location-list" class="max-h-60 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl bg-slate-50/50">
-                        <!-- Populated by JS -->
-                    </ul>
+                    <ul id="location-list" class="max-h-60 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl bg-slate-50/50"></ul>
                     <p class="text-[11px] text-slate-400 mt-2">
                         * Lokasi yang sedang digunakan oleh aset tidak dapat dihapus sebelum aset dipindahkan.
                     </p>
@@ -672,9 +652,7 @@
             <form id="loan-form" onsubmit="saveLoan(event)" class="p-6 space-y-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Aset (Hanya yang Tersedia) *</label>
-                    <select id="loan-asset-id" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none">
-                        <!-- Populated by JS -->
-                    </select>
+                    <select id="loan-asset-id" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 outline-none"></select>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
@@ -716,9 +694,7 @@
             <form id="maint-form" onsubmit="saveMaintenance(event)" class="p-6 space-y-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Aset *</label>
-                    <select id="maint-asset-id" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none">
-                        <!-- Populated by JS -->
-                    </select>
+                    <select id="maint-asset-id" required class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 outline-none"></select>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Keluhan / Jenis Perawatan *</label>
@@ -748,8 +724,10 @@
 
     <script>
         // ========================
-        // DATA & INITIALIZATION
+        // FIREBASE REALTIME DATABASE CONFIG
         // ========================
+        const FIREBASE_DB_URL = 'https://asetku-5c96b-default-rtdb.asia-southeast1.firebasedatabase.app/asetku_data.json';
+
         const STORAGE_KEYS = {
             assets: 'asetku_assets_v1',
             loans: 'asetku_loans_v1',
@@ -792,22 +770,103 @@
         let chartStatusInstance = null;
         let chartCategoryInstance = null;
 
+        function setSyncBadge(state, label) {
+            const el = document.getElementById('sync-status');
+            if (!el) return;
+            if (state === 'online') {
+                el.className = 'cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 transition-all';
+                el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span class="hidden md:inline">${label || 'Cloud Terhubung'}</span>`;
+            } else if (state === 'syncing') {
+                el.className = 'cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 transition-all';
+                el.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span><span class="hidden md:inline">${label || 'Menyinkronkan...'}</span>`;
+            } else {
+                el.className = 'cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 transition-all';
+                el.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span><span class="hidden md:inline">${label || 'Offline / Lokal'}</span>`;
+            }
+        }
+
+        async function loadFromFirebase(showNotif = false) {
+            setSyncBadge('syncing', 'Mengambil data...');
+            try {
+                const res = await fetch(FIREBASE_DB_URL, { cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+
+                if (data) {
+                    if (Array.isArray(data.locations) && data.locations.length > 0) locations = data.locations;
+                    if (Array.isArray(data.assets)) assets = data.assets;
+                    else if (data.assets && typeof data.assets === 'object') assets = Object.values(data.assets);
+                    else assets = [];
+
+                    if (Array.isArray(data.loans)) loans = data.loans;
+                    else if (data.loans && typeof data.loans === 'object') loans = Object.values(data.loans);
+                    else loans = [];
+
+                    if (Array.isArray(data.maintenances)) maintenances = data.maintenances;
+                    else if (data.maintenances && typeof data.maintenances === 'object') maintenances = Object.values(data.maintenances);
+                    else maintenances = [];
+
+                    localStorage.setItem(STORAGE_KEYS.locations, JSON.stringify(locations));
+                    localStorage.setItem(STORAGE_KEYS.assets, JSON.stringify(assets));
+                    localStorage.setItem(STORAGE_KEYS.loans, JSON.stringify(loans));
+                    localStorage.setItem(STORAGE_KEYS.maintenance, JSON.stringify(maintenances));
+
+                    updateAllUI();
+                    setSyncBadge('online', 'Cloud Terhubung');
+                    if (showNotif) showToast('Data berhasil disinkronkan dari Firebase!');
+                } else {
+                    // Database masih kosong -> upload data default pertama kali
+                    await pushToFirebase();
+                    if (showNotif) showToast('Database kosong, data awal telah diunggah ke Firebase!');
+                }
+            } catch (err) {
+                console.warn('Firebase Load Error:', err);
+                setSyncBadge('offline', 'Offline / Lokal');
+                if (showNotif) showToast('Gagal terhubung ke Firebase. Pastikan Rules .read/.write = true.', 'warning');
+            }
+        }
+
+        async function pushToFirebase() {
+            setSyncBadge('syncing', 'Menyimpan...');
+            try {
+                const payload = {
+                    locations,
+                    assets,
+                    loans,
+                    maintenances,
+                    updatedAt: new Date().toISOString()
+                };
+                const res = await fetch(FIREBASE_DB_URL, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                setSyncBadge('online', 'Tersimpan Cloud');
+            } catch (err) {
+                console.warn('Firebase Save Error:', err);
+                setSyncBadge('offline', 'Offline / Lokal');
+                showToast('Tersimpan lokal, gagal sinkron ke Firebase.', 'warning');
+            }
+        }
+
         function saveData() {
             localStorage.setItem(STORAGE_KEYS.locations, JSON.stringify(locations));
             localStorage.setItem(STORAGE_KEYS.assets, JSON.stringify(assets));
             localStorage.setItem(STORAGE_KEYS.loans, JSON.stringify(loans));
             localStorage.setItem(STORAGE_KEYS.maintenance, JSON.stringify(maintenances));
             updateAllUI();
+            pushToFirebase();
         }
 
         function resetDemoData() {
-            if (!confirm('Kembalikan semua data (termasuk lokasi) ke contoh awal? Data yang Anda tambahkan akan direset.')) return;
+            if (!confirm('Kembalikan semua data (di lokal & Firebase) ke contoh awal?')) return;
             locations = JSON.parse(JSON.stringify(DEFAULT_LOCATIONS));
             assets = JSON.parse(JSON.stringify(DEFAULT_ASSETS));
             loans = JSON.parse(JSON.stringify(DEFAULT_LOANS));
             maintenances = JSON.parse(JSON.stringify(DEFAULT_MAINT));
             saveData();
-            showToast('Data demo berhasil dipulihkan!', 'success');
+            showToast('Data demo berhasil dipulihkan & disinkronkan!', 'success');
         }
 
         // ========================
@@ -885,7 +944,6 @@
             saveData();
             renderLocationList();
 
-            // Otomatis pilih lokasi yang baru ditambahkan di form aset jika modal aset sedang terbuka
             const assetSelect = document.getElementById('asset-location');
             if (assetSelect) assetSelect.value = newLoc;
 
@@ -1553,6 +1611,10 @@
                 weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
             });
             updateAllUI();
+            loadFromFirebase(false);
+
+            // Auto-sync dari Firebase setiap 30 detik agar data antar perangkat tetap up-to-date
+            setInterval(() => loadFromFirebase(false), 30000);
         });
     </script>
 </body>
